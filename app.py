@@ -55,23 +55,53 @@ def init_db():
             FOREIGN KEY (order_id) REFERENCES orders(id)
         );
         """)
+
         count = db.execute("SELECT COUNT(*) FROM restaurants").fetchone()[0]
         if count == 0:
-            db.executemany("INSERT INTO restaurants(name, location) VALUES (?, ?)", [
-                ("Campus Cafe", "Karunya Campus"),
-                ("Spice Garden", "Coimbatore"),
-                ("Green Bowl", "Coimbatore")
-            ])
+            db.executemany(
+                "INSERT INTO restaurants(name, location) VALUES (?, ?)",
+                [
+                    ("Karunya Food Court", "Karunya Campus"),
+                    ("Tasty Treats", "Coimbatore"),
+                    ("Healthy Bites", "Coimbatore")
+                ]
+            )
             db.executemany(
                 "INSERT INTO menu_items(restaurant_id, name, description, price) VALUES (?, ?, ?, ?)",
                 [
-                    (1, "Veg Sandwich", "Grilled sandwich with fresh vegetables", 70),
-                    (1, "Masala Tea", "Hot tea with Indian spices", 20),
-                    (2, "Paneer Fried Rice", "Rice tossed with paneer and vegetables", 140),
-                    (2, "Veg Noodles", "Stir-fried noodles", 110),
-                    (3, "Fruit Bowl", "Seasonal fresh fruits", 90),
-                    (3, "Sprout Salad", "Healthy sprouts and vegetables", 80)
+                    (1, "Cheese Sandwich", "Grilled sandwich with fresh vegetables", 70),
+                    (1, "Filter Coffee", "Hot tea with Indian spices", 20),
+                    (2, "Paneer Biryani", "Rice tossed with paneer and vegetables", 140),
+                    (2, "Schezwan Noodles", "Stir-fried noodles", 110),
+                    (3, "Fresh Fruit Salad", "Seasonal fresh fruits", 90),
+                    (3, "Protein Salad", "Healthy sprouts and vegetables", 80)
                 ]
+            )
+
+        # Update names in databases that already contain the original records.
+        restaurant_changes = [
+            ("Karunya Food Court", "Campus Cafe"),
+            ("Tasty Treats", "Spice Garden"),
+            ("Healthy Bites", "Green Bowl")
+        ]
+        for new_name, old_name in restaurant_changes:
+            db.execute(
+                "UPDATE restaurants SET name = ? WHERE name = ?",
+                (new_name, old_name)
+            )
+
+        food_changes = [
+            ("Cheese Sandwich", "Veg Sandwich"),
+            ("Filter Coffee", "Masala Tea"),
+            ("Paneer Biryani", "Paneer Fried Rice"),
+            ("Schezwan Noodles", "Veg Noodles"),
+            ("Fresh Fruit Salad", "Fruit Bowl"),
+            ("Protein Salad", "Sprout Salad")
+        ]
+        for new_name, old_name in food_changes:
+            db.execute(
+                "UPDATE menu_items SET name = ? WHERE name = ?",
+                (new_name, old_name)
             )
 
 @app.context_processor
@@ -255,5 +285,5 @@ init_db()
 
 if __name__ == "__main__":
     import os
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 5001))
     app.run(host="0.0.0.0", debug=False, port=port)
